@@ -1,0 +1,300 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--ink:#1a1a2e;--ink2:#2d2d4e;--ink3:#4a4a6a;
+--gold:#b8972a;--gold-l:#f0e0a0;--gold-ll:#fdf8ec;
+--rose:#8b3a5c;--rose-l:#f5dde8;--rose-ll:#fdf0f5;
+--sage:#2d6e5a;--sage-l:#c8e8df;--sage-ll:#eef8f5;
+--slate:#3a4a6e;--slate-l:#cdd5e8;--slate-ll:#eef0f8;
+--err:#7a2a2a;--err-l:#f5dddd;
+}
+body{font-family:var(--font-sans);background:transparent}
+.wrap{padding:1.5rem 0}
+.hero{background:var(--ink);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.hero-title{font-size:17px;font-weight:500;color:#f5f0e8;letter-spacing:.02em}
+.hero-sub{font-size:12px;color:#b0a898;margin-top:2px}
+.hero-badge{background:var(--gold);color:var(--ink);font-size:11px;font-weight:500;padding:4px 12px;border-radius:var(--border-radius-md);letter-spacing:.04em;white-space:nowrap}
+.tab-bar{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab-btn{padding:9px 14px;border:0.5px solid #b0a060;border-radius:var(--border-radius-md);background:var(--gold-ll);color:var(--ink2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;display:flex;align-items:center;gap:5px}
+.tab-btn.active{background:var(--ink);color:var(--gold-l);border-color:var(--ink2)}
+.tab-btn:hover:not(.active){background:var(--gold-l);color:var(--ink)}
+.section{display:none}.section.active{display:block}
+.score-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding:.65rem 1rem;background:var(--ink);border-radius:var(--border-radius-md);font-size:13px;color:#b0a898}
+.score-val{font-weight:500;color:var(--gold-l)}
+.card{background:#fff;border:0.5px solid #d4c8a0;border-top:3px solid var(--gold);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.q-num{font-size:11px;font-weight:500;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.6rem}
+.q-text{font-size:15px;color:var(--ink);margin-bottom:1rem;line-height:1.7}
+.rule-tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);margin-bottom:.75rem;font-weight:500}
+.rule-have{background:#EEF0F8;color:var(--slate);border:0.5px solid var(--slate-l)}
+.rule-be{background:var(--rose-ll);color:var(--rose);border:0.5px solid #d0a0b8}
+.rule-modal{background:var(--sage-ll);color:var(--sage);border:0.5px solid #8bcab8}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{padding:10px 14px;border:0.5px solid #c8bc98;border-radius:var(--border-radius-md);background:var(--gold-ll);color:var(--ink2);cursor:pointer;font-size:14px;text-align:left;transition:all .15s;line-height:1.4}
+.opt-btn:hover:not(:disabled){background:var(--gold-l);color:var(--ink)}
+.opt-btn.correct{border-color:var(--sage);background:var(--sage-ll);color:var(--sage);font-weight:500}
+.opt-btn.wrong{border-color:var(--err);background:var(--err-l);color:var(--err)}
+.opt-btn:disabled{cursor:default}
+.feedback{margin-top:.75rem;padding:.75rem 1rem;border-radius:var(--border-radius-md);font-size:13px;line-height:1.6;display:none}
+.feedback.show{display:block}
+.feedback.correct{background:var(--sage-ll);border:0.5px solid var(--sage);color:var(--sage)}
+.feedback.wrong{background:var(--err-l);border:0.5px solid var(--err);color:var(--err)}
+.hint-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--rose);cursor:pointer;background:var(--rose-ll);border:0.5px solid #d0a0b8;border-radius:var(--border-radius-md);padding:5px 12px;margin-bottom:.75rem;font-weight:500}
+.hint-btn:hover{background:var(--rose-l)}
+.hint-box{display:none;font-size:13px;color:var(--rose);padding:.6rem .9rem;border-left:2px solid var(--rose);margin-bottom:.75rem;background:var(--rose-ll);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;line-height:1.6}
+.hint-box.show{display:block}
+.fc-wrap{perspective:900px;height:220px;margin-bottom:1rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--border-radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.75rem;text-align:center}
+.fc-front{background:var(--ink);border:0.5px solid var(--ink2)}
+.fc-back{background:#fff;border:0.5px solid #d4c8a0;border-top:3px solid var(--sage);transform:rotateY(180deg)}
+.fc-tag-f{font-size:11px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem;font-weight:500}
+.fc-tag-b{font-size:11px;color:var(--sage);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem;font-weight:500}
+.fc-content-f{font-size:15px;font-weight:500;color:#f5f0e8;line-height:1.6}
+.fc-content-b{font-size:14px;font-weight:500;color:var(--ink);line-height:1.7;white-space:pre-line}
+.fc-hint-f{font-size:12px;color:#b0a060;margin-top:.9rem;line-height:1.5}
+.fc-nav{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem}
+.fc-counter{font-size:13px;color:var(--gold);font-weight:500;background:var(--ink);padding:4px 14px;border-radius:var(--border-radius-md)}
+.nav-btn{padding:8px 18px;border:0.5px solid #c8bc98;border-radius:var(--border-radius-md);background:var(--gold-ll);color:var(--ink2);cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px}
+.nav-btn:hover{background:var(--gold-l)}
+.click-wrap{text-align:center;margin-bottom:.75rem}
+.click-tip{font-size:12px;color:#b0a898;background:var(--ink);padding:4px 14px;border-radius:var(--border-radius-md);display:inline-block}
+.dd-sentence{font-size:15px;color:var(--ink);margin-bottom:.75rem;line-height:2.4}
+.drop-zone{display:inline-block;min-width:110px;height:30px;border-bottom:2px solid var(--gold);vertical-align:middle;margin:0 4px;text-align:center}
+.drop-zone.over{background:var(--gold-ll);border-radius:4px}
+.drop-zone.filled{border-bottom:none}
+.drop-zone .placed{display:inline-block;padding:2px 12px;background:var(--gold-ll);border:0.5px solid #c8bc98;border-radius:var(--border-radius-md);cursor:grab;font-size:14px;color:var(--ink2);line-height:26px;font-weight:500}
+.drop-zone.correct-dd .placed{background:var(--sage-ll);border-color:var(--sage);color:var(--sage)}
+.drop-zone.wrong-dd .placed{background:var(--err-l);border-color:var(--err);color:var(--err)}
+.word-bank{display:flex;flex-wrap:wrap;gap:8px;margin:.5rem 0 1rem}
+.bank-label{font-size:11px;color:var(--ink3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.word-chip{padding:7px 16px;background:var(--slate-ll);border:0.5px solid var(--slate-l);border-radius:var(--border-radius-md);cursor:grab;font-size:14px;color:var(--slate);user-select:none;font-weight:500;transition:background .15s}
+.word-chip:hover{background:var(--slate-l)}
+.word-chip:active{opacity:.6}
+.word-chip.used{opacity:.25;cursor:default;pointer-events:none}
+.check-btn{padding:9px 24px;border:0.5px solid var(--sage);border-radius:var(--border-radius-md);background:var(--sage-ll);color:var(--sage);cursor:pointer;font-size:14px;margin-top:.5rem;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.check-btn:hover{background:var(--sage-l)}
+.reset-btn{padding:9px 18px;border:0.5px solid #c8bc98;border-radius:var(--border-radius-md);background:var(--gold-ll);color:var(--ink3);cursor:pointer;font-size:13px;margin-top:.5rem;margin-left:.5rem;display:inline-flex;align-items:center;gap:5px}
+.reset-btn:hover{background:var(--gold-l)}
+.fib-input{border:none;border-bottom:2px solid var(--gold);background:none;font-size:15px;color:var(--ink);padding:2px 6px;width:130px;outline:none;font-family:var(--font-sans)}
+.fib-input:focus{border-bottom-color:var(--slate)}
+.fib-input.correct-fib{border-bottom-color:var(--sage);color:var(--sage);font-weight:500}
+.fib-input.wrong-fib{border-bottom-color:var(--err);color:var(--err)}
+</style>
+
+<div class="wrap">
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Verb Forms interactive drill activities</h2>
+
+<div class="hero">
+  <div>
+    <div class="hero-title"><i class="ti ti-vocabulary" style="font-size:16px;vertical-align:-2px;margin-right:6px;color:var(--gold-l)" aria-hidden="true"></i>Bentuk Verba — Verb Forms</div>
+    <div class="hero-sub">Pertemuan 9 · Module 13 — have/has/had · be · modals</div>
+  </div>
+  <div class="hero-badge">Drill Practice</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('mc')"><i class="ti ti-list-check" aria-hidden="true"></i> Multiple choice</button>
+  <button class="tab-btn" onclick="showTab('fc')"><i class="ti ti-cards" aria-hidden="true"></i> Flashcards</button>
+  <button class="tab-btn" onclick="showTab('dd')"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drag &amp; drop</button>
+  <button class="tab-btn" onclick="showTab('fib')"><i class="ti ti-pencil" aria-hidden="true"></i> Fill in blank</button>
+</div>
+
+<div id="mc" class="section active">
+  <div class="score-bar"><span><i class="ti ti-trophy" style="font-size:14px;vertical-align:-2px;margin-right:5px;color:var(--gold)" aria-hidden="true"></i>Score</span><span class="score-val" id="mc-score">0 / 7</span></div>
+  <div id="mc-questions"></div>
+</div>
+<div id="fc" class="section">
+  <div class="click-wrap"><span class="click-tip"><i class="ti ti-hand-finger" style="font-size:13px;vertical-align:-1px;margin-right:4px" aria-hidden="true"></i>Click the card to reveal the answer</span></div>
+  <div class="fc-wrap" onclick="flipCard()">
+    <div class="fc-inner" id="fc-inner">
+      <div class="fc-front" id="fc-front"></div>
+      <div class="fc-back" id="fc-back"></div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button class="nav-btn" onclick="prevCard()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+    <span class="fc-counter" id="fc-counter">1 / 9</span>
+    <button class="nav-btn" onclick="nextCard()">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</div>
+<div id="dd" class="section">
+  <div class="score-bar"><span><i class="ti ti-trophy" style="font-size:14px;vertical-align:-2px;margin-right:5px;color:var(--gold)" aria-hidden="true"></i>Correct</span><span class="score-val" id="dd-score">0 / 6</span></div>
+  <div id="dd-questions"></div>
+</div>
+<div id="fib" class="section">
+  <div class="score-bar"><span><i class="ti ti-trophy" style="font-size:14px;vertical-align:-2px;margin-right:5px;color:var(--gold)" aria-hidden="true"></i>Correct</span><span class="score-val" id="fib-score">0 / 6</span></div>
+  <div id="fib-questions"></div>
+</div>
+</div>
+
+<script>
+const RULES={have:'rule-have',be:'rule-be',modal:'rule-modal'};
+const RULE_LABELS={have:'Rule: have/has/had + V3',be:'Rule: be + V-ing / V3',modal:'Rule: modal + base form (V1)'};
+
+const mcData=[
+  {rule:'have',q:"Choose the correct form: 'She has ___ about Sharia law for years.'",opts:["learn","learned","learning","learns"],ans:1,hint:"After 'has', use the past participle (V3). 'Learned' is the past participle of 'learn'.",just:"'Has' signals present perfect tense → must be followed by V3 (past participle). 'Learned' is correct. 'Learning' would need 'is', and 'learns' is simple present."},
+  {rule:'have',q:"Which sentence is CORRECT?",opts:["They had walk to the campus.","She has receive the parcel.","Having seen the film, I left early.","He has often became angry."],ans:2,hint:"All options use 'have/has/had/having' — which one correctly uses the past participle (V3) after it?",just:"'Having seen' correctly uses V3 (seen) after 'having'. The others are wrong: 'walk' → walked, 'receive' → received, 'became' → become."},
+  {rule:'be',q:"'They ___ discussing Islamic law in class.' — Choose the correct form.",opts:["are","is being","have","were"],ans:3,hint:"This is a past continuous sentence. Structure: was/were + V-ing.",just:"'Were discussing' is past continuous (be + V-ing). The subject 'they' is plural and the action happened in the past, so 'were' is correct."},
+  {rule:'be',q:"'The Quran ___ every night during Ramadan.' — Which completes the passive voice correctly?",opts:["is recite","is recited","is reciting","recited"],ans:1,hint:"Passive voice structure: be + V3 (past participle). 'Recite' → past participle = 'recited'.",just:"Passive voice = be + V3. 'Is recited' correctly uses 'is' + past participle 'recited'. 'Is reciting' would be active continuous, not passive."},
+  {rule:'modal',q:"'The students must ___ the exam before graduation.'",opts:["takes","took","taking","take"],ans:3,hint:"After any modal verb (must, will, can, should…), always use the base form (V1) — no -s, -ed, or -ing.",just:"Modal verbs are always followed by the base form (V1). 'Must take' is correct. 'Takes' (V1+s), 'took' (V2), and 'taking' (V-ing) are all wrong after a modal."},
+  {rule:'modal',q:"Which sentence contains a modal verb error?",opts:["She will study Islamic education.","They can understand Arabic.","The boat will leaving at 3:00.","He might become a great scholar."],ans:2,hint:"Check which sentence puts a non-base form after the modal verb.",just:"'Will leaving' is wrong — after 'will' (modal), the base form must be used: 'will leave'. All other sentences correctly use base form after their modals."},
+  {rule:'be',q:"'The hadiths ___ by scholars over centuries.' — Choose the correct passive form.",opts:["were compile","were compiled","was compiling","have compile"],ans:1,hint:"Passive voice uses be + V3. 'Compile' → V3 = 'compiled'. The subject 'hadiths' is plural, past tense.",just:"'Were compiled' is correct — passive voice (be + V3) in past tense with plural subject 'hadiths'. 'Were compile' is missing the -d; 'was compiling' is active continuous; 'have compile' is wrong form."},
+];
+
+const fcData=[
+  {rule:'have',front:"What verb form must follow have, has, had, or having?",back:"Past Participle (V3)\n\nExamples:\n• has learned\n• had implemented\n• having completed\n• should have done",hint:"Think: perfect tenses always use V3 after have/has/had."},
+  {rule:'have',front:"'We have go* to the mosque.' — What is wrong and how to fix it?",back:"'Go' should be the past participle 'gone'.\n\nCorrect: We have gone to the mosque.\n\nRule: have/has/had + V3",hint:"After 'have', always use past participle, not base form."},
+  {rule:'have',front:"What is the difference between 'had + V3' and 'has/have + V3'?",back:"• has/have + V3 → Present Perfect\n  (action connected to now)\n  e.g. She has learned Arabic.\n\n• had + V3 → Past Perfect\n  (action before another past event)\n  e.g. He had studied before the exam.",hint:"Both use V3, but 'had' refers to two past events — one earlier than the other."},
+  {rule:'be',front:"After a be-verb, what are the two possible verb forms and when are they used?",back:"1. be + V-ing (present participle)\n   → Continuous tense (action in progress)\n   e.g. She is cooking dinner.\n\n2. be + V3 (past participle)\n   → Passive voice (subject receives action)\n   e.g. The law was implemented.",hint:"Continuous = action happening. Passive = subject is acted upon."},
+  {rule:'be',front:"'We are do* our homework.' — What is wrong?",back:"'Do' should be the present participle 'doing'.\n\nCorrect: We are doing our homework.\n\nRule: be + V-ing for continuous tense.",hint:"After 'are' (be-verb) in continuous tense, use V-ing."},
+  {rule:'be',front:"'The book was take* by Tom.' — What is wrong?",back:"'Take' should be the past participle 'taken'.\n\nCorrect: The book was taken by Tom.\n\nRule: be + V3 for passive voice.",hint:"Passive voice = be + past participle (V3), not base form."},
+  {rule:'modal',front:"What verb form always follows a modal verb?",back:"Base Form (V1) — the infinitive without 'to'\n\nModals: will, would, shall, should,\ncan, could, may, might, must\n\nExamples:\n• will go • can understand\n• must take • should learn",hint:"Never use -s, -ed, or -ing directly after a modal."},
+  {rule:'modal',front:"'The doctor may arrives* soon.' — What is wrong?",back:"'Arrives' should be the base form 'arrive'.\n\nCorrect: The doctor may arrive soon.\n\nRule: modal + base form (V1). No -s ending after a modal.",hint:"Modals never change, and they don't allow -s on the verb after them."},
+  {rule:'modal',front:"'She should have did* the work.' — Two things are happening here. What are they?",back:"'Should' is a modal → followed by 'have' (base form ✓)\n'Have' → must be followed by past participle\n'Did' is V2, not V3.\n\nCorrect: She should have done the work.\n\nPattern: modal + have + V3",hint:"Modal + have + V3 is the pattern for 'should have', 'could have', 'would have', etc."},
+];
+
+const ddData=[
+  {rule:'have',sentence:"The government has ___ a new policy on Islamic education.",words:["implement","implemented","implementing","implements"],ans:"implemented",hint:"After 'has', use past participle (V3). 'Implement' → V3 = 'implemented'."},
+  {rule:'have',sentence:"Having ___ their Islamic studies, they started teaching.",words:["complete","completed","completing","completes"],ans:"completed",hint:"'Having' is followed by past participle (V3). 'Complete' → V3 = 'completed'."},
+  {rule:'be',sentence:"She is ___ dinner for iftar right now.",words:["cook","cooked","cooking","cooks"],ans:"cooking",hint:"'Is' + V-ing for present continuous (action in progress). 'Cook' → V-ing = 'cooking'."},
+  {rule:'be',sentence:"The Quran was ___ to the Prophet Muhammad by Jibril.",words:["reveal","revealing","reveals","revealed"],ans:"revealed",hint:"Passive voice = be + V3. 'Reveal' → V3 = 'revealed'."},
+  {rule:'modal',sentence:"Every Muslim should ___ salah five times a day.",words:["performs","performed","performing","perform"],ans:"perform",hint:"After modal 'should', always use the base form (V1)."},
+  {rule:'modal',sentence:"She could ___ the Quran very quickly.",words:["memorizes","memorized","memorizing","memorize"],ans:"memorize",hint:"After modal 'could', always use the base form (V1)."},
+];
+
+const fibData=[
+  {rule:'have',pre:"He had ",blank:"studied",post:" Islamic finance before joining the company.",hint:"After 'had', use past participle (V3). 'Study' → V3 = 'studied'."},
+  {rule:'have',pre:"Having ",blank:"finished",post:" the term paper, he began studying for the exam.",hint:"'Having' is always followed by past participle (V3). 'Finish' → V3 = 'finished'."},
+  {rule:'be',pre:"They were ",blank:"discussing",post:" Islamic law when the bell rang.",hint:"Past continuous = was/were + V-ing. 'Discuss' → V-ing = 'discussing'."},
+  {rule:'be',pre:"Zakat must be ",blank:"paid",post:" by all Muslims who meet the requirements.",hint:"Passive voice = be + V3. 'Pay' → V3 = 'paid'."},
+  {rule:'modal',pre:"The students must ",blank:"take",post:" the test before graduation.",hint:"After modal 'must', always use the base form (V1). Not 'takes', 'took', or 'taking'."},
+  {rule:'modal',pre:"We should ",blank:"learn",post:" more about Islamic history.",hint:"After modal 'should', always use the base form (V1). Not 'learns' or 'learned'."},
+];
+
+let mcS=new Array(mcData.length).fill(false),ddS=new Array(ddData.length).fill(false),fibS=new Array(fibData.length).fill(false),fcIdx=0;
+
+function showTab(id){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['mc','fc','dd','fib'][i]===id));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function toggleHint(id){
+  const el=document.getElementById(id),btn=el.previousElementSibling;
+  el.classList.toggle('show');
+  btn.innerHTML=el.classList.contains('show')?'<i class="ti ti-bulb" aria-hidden="true"></i> Hide hint':'<i class="ti ti-bulb" aria-hidden="true"></i> Show hint';
+}
+function buildMC(){
+  const w=document.getElementById('mc-questions');w.innerHTML='';
+  mcData.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="q-num"><i class="ti ti-help-circle" style="font-size:12px;vertical-align:-1px;margin-right:3px" aria-hidden="true"></i>Question ${i+1} of ${mcData.length}</div>
+    <span class="rule-tag ${RULES[q.rule]}">${RULE_LABELS[q.rule]}</span>
+    <div class="q-text">${q.q}</div>
+    <button class="hint-btn" onclick="toggleHint('mh${i}')"><i class="ti ti-bulb" aria-hidden="true"></i> Show hint</button>
+    <div class="hint-box" id="mh${i}">${q.hint}</div>
+    <div class="options" id="mo${i}"></div>
+    <div class="feedback" id="mf${i}"></div>`;
+    w.appendChild(d);
+    const opts=d.querySelector(`#mo${i}`);
+    q.opts.forEach((o,j)=>{const b=document.createElement('button');b.className='opt-btn';b.textContent=o;b.onclick=()=>pickMC(i,j,b);opts.appendChild(b);});
+  });
+}
+function pickMC(qi,oi,btn){
+  const opts=document.querySelectorAll(`#mo${qi} .opt-btn`);
+  opts.forEach(b=>b.disabled=true);
+  const ok=oi===mcData[qi].ans;
+  opts[mcData[qi].ans].classList.add('correct');
+  if(!ok)btn.classList.add('wrong');
+  const fb=document.getElementById(`mf${qi}`);
+  fb.className='feedback show '+(ok?'correct':'wrong');
+  fb.innerHTML=(ok?'<i class="ti ti-circle-check" aria-hidden="true"></i> Correct! ':'<i class="ti ti-circle-x" aria-hidden="true"></i> Not quite. ')+mcData[qi].just;
+  if(!mcS[qi]&&ok){mcS[qi]=true;document.getElementById('mc-score').textContent=`${mcS.filter(Boolean).length} / ${mcData.length}`;}
+}
+function renderFC(){
+  const c=fcData[fcIdx];
+  document.getElementById('fc-inner').classList.remove('flipped');
+  setTimeout(()=>{
+    document.getElementById('fc-front').innerHTML=`<div class="fc-tag-f"><span class="rule-tag ${RULES[c.rule]}" style="margin-bottom:.5rem">${RULE_LABELS[c.rule]}</span></div><div class="fc-content-f">${c.front}</div><div class="fc-hint-f"><i class="ti ti-bulb" style="font-size:12px;vertical-align:-1px" aria-hidden="true"></i> ${c.hint}</div>`;
+    document.getElementById('fc-back').innerHTML=`<div class="fc-tag-b"><i class="ti ti-circle-check" style="font-size:12px;vertical-align:-1px" aria-hidden="true"></i> Answer</div><div class="fc-content-b">${c.back}</div>`;
+    document.getElementById('fc-counter').textContent=`${fcIdx+1} / ${fcData.length}`;
+  },220);
+}
+function flipCard(){document.getElementById('fc-inner').classList.toggle('flipped')}
+function prevCard(){fcIdx=(fcIdx-1+fcData.length)%fcData.length;renderFC()}
+function nextCard(){fcIdx=(fcIdx+1)%fcData.length;renderFC()}
+function buildDD(){
+  const w=document.getElementById('dd-questions');w.innerHTML='';
+  ddData.forEach((q,i)=>{
+    const sh=[...q.words].sort(()=>Math.random()-.5);
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="q-num"><i class="ti ti-drag-drop" style="font-size:12px;vertical-align:-1px;margin-right:3px" aria-hidden="true"></i>Question ${i+1} of ${ddData.length}</div>
+    <span class="rule-tag ${RULES[q.rule]}">${RULE_LABELS[q.rule]}</span>
+    <button class="hint-btn" onclick="toggleHint('dh${i}')" style="margin-top:.5rem"><i class="ti ti-bulb" aria-hidden="true"></i> Show hint</button>
+    <div class="hint-box" id="dh${i}">${q.hint}</div>
+    <div class="dd-sentence" id="ds${i}"></div>
+    <div class="bank-label">Word bank</div>
+    <div class="word-bank" id="db${i}"></div>
+    <div class="feedback" id="df${i}"></div>`;
+    w.appendChild(d);
+    const parts=q.sentence.split('___'),se=d.querySelector(`#ds${i}`);
+    se.appendChild(document.createTextNode(parts[0]));
+    const dz=document.createElement('span');dz.className='drop-zone';dz.id=`dz${i}`;dz.setAttribute('data-qi',i);
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+    dz.addEventListener('drop',e=>{e.preventDefault();dropW(i,e.dataTransfer.getData('text'))});
+    se.appendChild(dz);se.appendChild(document.createTextNode(parts[1]));
+    const bk=d.querySelector(`#db${i}`);
+    sh.forEach(word=>{
+      const ch=document.createElement('span');ch.className='word-chip';ch.textContent=word;ch.draggable=true;ch.id=`ch${i}_${word}`;
+      ch.addEventListener('dragstart',e=>e.dataTransfer.setData('text',word));
+      ch.addEventListener('touchstart',e=>{window._dt={qi:i,w:word};ch.style.opacity='.4';},{passive:true});
+      ch.addEventListener('touchend',e=>{ch.style.opacity='';const t=e.changedTouches[0],el=document.elementFromPoint(t.clientX,t.clientY),dzone=el&&(el.classList.contains('drop-zone')?el:el.closest('.drop-zone'));if(dzone&&window._dt)dropW(parseInt(dzone.getAttribute('data-qi')),window._dt.w);},{passive:true});
+      bk.appendChild(ch);
+    });
+  });
+}
+function dropW(qi,word){
+  const dz=document.getElementById(`dz${qi}`),prev=dz.getAttribute('data-placed');
+  if(prev){const oc=document.getElementById(`ch${qi}_${prev}`);if(oc)oc.classList.remove('used');}
+  const ch=document.getElementById(`ch${qi}_${word}`);if(ch)ch.classList.add('used');
+  dz.setAttribute('data-placed',word);dz.classList.remove('over');
+  const ok=word===ddData[qi].ans;
+  dz.className='drop-zone filled '+(ok?'correct-dd':'wrong-dd');
+  dz.innerHTML=`<span class="placed">${word}</span>`;
+  const fb=document.getElementById(`df${qi}`);
+  fb.className='feedback show '+(ok?'correct':'wrong');
+  fb.innerHTML=ok?`<i class="ti ti-circle-check" aria-hidden="true"></i> Correct!`:`<i class="ti ti-circle-x" aria-hidden="true"></i> Not quite. Correct answer: "<strong>${ddData[qi].ans}</strong>". ${ddData[qi].hint}`;
+  if(!ddS[qi]&&ok){ddS[qi]=true;document.getElementById('dd-score').textContent=`${ddS.filter(Boolean).length} / ${ddData.length}`;}
+}
+function buildFIB(){
+  const w=document.getElementById('fib-questions');w.innerHTML='';
+  fibData.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="q-num"><i class="ti ti-pencil" style="font-size:12px;vertical-align:-1px;margin-right:3px" aria-hidden="true"></i>Question ${i+1} of ${fibData.length}</div>
+    <span class="rule-tag ${RULES[q.rule]}">${RULE_LABELS[q.rule]}</span>
+    <button class="hint-btn" onclick="toggleHint('fh${i}')" style="margin-top:.5rem"><i class="ti ti-bulb" aria-hidden="true"></i> Show hint</button>
+    <div class="hint-box" id="fh${i}">${q.hint}</div>
+    <div class="q-text">${q.pre}<input class="fib-input" id="fi${i}" placeholder="type here" autocomplete="off" spellcheck="false"/>${q.post}</div>
+    <div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap">
+      <button class="check-btn" onclick="chkFIB(${i})"><i class="ti ti-check" aria-hidden="true"></i> Check</button>
+      <button class="reset-btn" onclick="rstFIB(${i})"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+    </div>
+    <div class="feedback" id="ff${i}"></div>`;
+    w.appendChild(d);
+    d.querySelector(`#fi${i}`).addEventListener('keydown',e=>{if(e.key==='Enter')chkFIB(i)});
+  });
+}
+function chkFIB(i){
+  const inp=document.getElementById(`fi${i}`),ok=inp.value.trim().toLowerCase()===fibData[i].blank.toLowerCase();
+  inp.className='fib-input '+(ok?'correct-fib':'wrong-fib');
+  const fb=document.getElementById(`ff${i}`);
+  fb.className='feedback show '+(ok?'correct':'wrong');
+  fb.innerHTML=ok?`<i class="ti ti-circle-check" aria-hidden="true"></i> Correct!`:`<i class="ti ti-circle-x" aria-hidden="true"></i> The correct answer is "<strong>${fibData[i].blank}</strong>". ${fibData[i].hint}`;
+  if(!fibS[i]&&ok){fibS[i]=true;document.getElementById('fib-score').textContent=`${fibS.filter(Boolean).length} / ${fibData.length}`;}
+}
+function rstFIB(i){document.getElementById(`fi${i}`).value='';document.getElementById(`fi${i}`).className='fib-input';document.getElementById(`ff${i}`).className='feedback';}
+
+buildMC();renderFC();buildDD();buildFIB();
+</script>
